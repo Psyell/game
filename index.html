@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مار نوکیا ۱۱۰۰ · استایل پلی‌استیشن</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: #2a2a1e;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+        }
+        /* بدنه اصلی گوشی نوکیا */
+        .nokia-1100 {
+            background: #3f3323;
+            border-radius: 40px 40px 30px 30px;
+            padding: 25px 18px 35px;
+            box-shadow: 0 20px 0 #2b2017, 0 30px 20px rgba(0,0,0,0.5);
+            max-width: 380px;
+            width: 100%;
+            border-bottom: 5px solid #6b4f3c;
+        }
+        /* صفحه نمایش LCD */
+        .lcd-panel {
+            background: #1d331d;
+            border-radius: 16px;
+            padding: 18px 12px 12px;
+            border: 4px solid #546e3a;
+            box-shadow: inset 0 0 0 2px #1b4f1b, 0 8px 0 #2d422d;
+            margin-bottom: 15px;
+        }
+        /* نوار بالای صفحه */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #2b462b;
+            padding: 8px 15px;
+            margin-bottom: 15px;
+            border-radius: 40px;
+            border: 2px solid #5d865d;
+            color: #b0e57c;
+            font-weight: bold;
+            font-size: 1.4rem;
+            text-shadow: 0 0 3px #8fbc8f;
+            box-shadow: inset 0 2px 5px #1b2e1b;
+        }
+        .score-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #1b3a1b;
+            padding: 5px 20px;
+            border-radius: 30px;
+            border: 1px solid #6a9e6a;
+        }
+        .score-label {
+            font-size: 1.1rem;
+            color: #c0e8a0;
+        }
+        #scoreValue {
+            background: #0f2b0f;
+            padding: 2px 16px;
+            border-radius: 30px;
+            color: #e2ffb0;
+            font-size: 2rem;
+            line-height: 1.2;
+            min-width: 50px;
+            text-align: center;
+        }
+        /* دکمه بازنشانی به سبک پلی‌استیشن */
+        .restart-top {
+            background: #2c2c2c;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #f0f0f0;
+            border-bottom: 5px solid #111;
+            box-shadow: 0 5px 0 #1a1a1a, 0 0 10px #00aaff;
+            cursor: pointer;
+            transition: 0.07s;
+            touch-action: manipulation;
+            font-family: inherit;
+            letter-spacing: 1px;
+        }
+        .restart-top:active {
+            transform: translateY(5px);
+            border-bottom-width: 2px;
+            box-shadow: 0 2px 0 #1a1a1a, 0 0 15px #00aaff;
+        }
+        /* کانواس بازی */
+        canvas {
+            display: block;
+            margin: 0 auto;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1 / 1;
+            image-rendering: crisp-edges;
+            image-rendering: pixelated;
+            background: #142014;
+            border-radius: 10px;
+            border: 3px solid #3b5e3b;
+            box-shadow: 0 0 0 3px #2a4f2a, 0 10px 0 #1f351f;
+            touch-action: none;
+        }
+        /* صفحه کلید با استایل پلی‌استیشن */
+        .keypad {
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        .dpad-row {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 5px 0;
+        }
+        /* دکمه‌های جهتی به سبک پلی‌استیشن (مشکی براق با نمادهای سفید) */
+        .dpad-btn {
+            background: #2a2a2a;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #ffffff;
+            border: 2px solid #6f6f6f;
+            box-shadow: 0 8px 0 #0f0f0f, 0 10px 15px rgba(0,0,0,0.7), inset 0 -2px 5px #5a5a5a;
+            transition: 0.06s;
+            cursor: pointer;
+            touch-action: manipulation;
+            text-shadow: 0 2px 2px black;
+        }
+        /* رنگ‌های مخصوص هر جهت (اختیاری) */
+        #btnUp { color: #8cb4ff; }    /* آبی روشن */
+        #btnDown { color: #ff8a8a; }  /* قرمز روشن */
+        #btnLeft { color: #9eff9e; }  /* سبز روشن (چپ که در ظاهر راست قرار گرفته) */
+        #btnRight { color: #ffd966; } /* زرد (راست که در ظاهر چپ قرار گرفته) */
+        .dpad-btn:active {
+            transform: translateY(8px);
+            box-shadow: 0 2px 0 #0f0f0f, 0 5px 12px rgba(0,0,0,0.8), inset 0 -1px 3px #aaa;
+        }
+        .note {
+            text-align: center;
+            color: #9ab89a;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            background: #2f442f;
+            padding: 8px;
+            border-radius: 30px;
+            border: 1px solid #6d8f6d;
+        }
+    </style>
+</head>
+<body>
+<div class="nokia-1100">
+    <div class="lcd-panel">
+        <div class="status-bar">
+            <div class="score-area">
+                <span class="score-label">🍎</span>
+                <span id="scoreValue">0</span>
+            </div>
+            <button class="restart-top" id="restartBtn">بازنشانی</button>
+        </div>
+        <canvas id="gameCanvas" width="300" height="300"></canvas>
+    </div>
+
+    <!-- دکمه‌های جهت‌دار با چیدمان جابجا شده (چپ و راست عوض شدند) و استایل پلی‌استیشن -->
+    <div class="keypad">
+        <div class="dpad-row">
+            <div class="dpad-btn" id="btnUp">▲</div>
+        </div>
+        <div class="dpad-row">
+            <!-- ترتیب جدید: راست - پایین - چپ (چپ و راست جابجا شدند) -->
+            <div class="dpad-btn" id="btnRight">▶</div>
+            <div class="dpad-btn" id="btnDown">▼</div>
+            <div class="dpad-btn" id="btnLeft">◀</div>
+        </div>
+    </div>
+    <div class="note">
+        ⬅️ سوایپ روی صفحه | عبور از دیوار | فقط برخورد با خود می‌کشد
+    </div>
+</div>
+
+<script>
+    (function() {
+        const COLS = 15;
+        const ROWS = 15;
+        const CELL_SIZE = 20;
+        const SPEED = 160;
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreSpan = document.getElementById('scoreValue');
+
+        let snake = [];
+        let food = { x: 10, y: 10 };
+        let direction = 'RIGHT';
+        let nextDirection = 'RIGHT';
+        let score = 0;
+        let gameOver = false;
+        let win = false;
+        let gameInterval = null;
+
+        function randomInt(max) {
+            return Math.floor(Math.random() * max);
+        }
+
+        function isPositionInSnake(x, y, ignoreHead = false) {
+            let start = ignoreHead ? 1 : 0;
+            for (let i = start; i < snake.length; i++) {
+                if (snake[i].x === x && snake[i].y === y) return true;
+            }
+            return false;
+        }
+
+        function generateFood() {
+            const maxAttempts = 2000;
+            let attempts = 0;
+            if (snake.length >= COLS * ROWS) {
+                win = true;
+                gameOver = true;
+                return false;
+            }
+            while (attempts < maxAttempts) {
+                const fx = randomInt(COLS);
+                const fy = randomInt(ROWS);
+                if (!isPositionInSnake(fx, fy)) {
+                    food = { x: fx, y: fy };
+                    return true;
+                }
+                attempts++;
+            }
+            win = true;
+            gameOver = true;
+            return false;
+        }
+
+        function resetGame() {
+            const startX = Math.floor(COLS / 2);
+            const startY = Math.floor(ROWS / 2);
+            snake = [
+                { x: startX, y: startY },
+                { x: startX - 1, y: startY },
+                { x: startX - 2, y: startY }
+            ];
+            direction = 'RIGHT';
+            nextDirection = 'RIGHT';
+            score = 0;
+            gameOver = false;
+            win = false;
+            updateScore();
+            generateFood();
+            draw();
+        }
+
+        function updateScore() {
+            scoreSpan.textContent = score;
+        }
+
+        function moveSnake() {
+            if (gameOver) return;
+
+            const opposite = {
+                'UP': 'DOWN', 'DOWN': 'UP', 'LEFT': 'RIGHT', 'RIGHT': 'LEFT'
+            };
+            if (nextDirection && opposite[nextDirection] !== direction) {
+                direction = nextDirection;
+            }
+
+            const head = snake[0];
+            let newHead = { ...head };
+
+            switch (direction) {
+                case 'RIGHT': newHead.x += 1; break;
+                case 'LEFT':  newHead.x -= 1; break;
+                case 'UP':    newHead.y -= 1; break;
+                case 'DOWN':  newHead.y += 1; break;
+            }
+
+            // Wrap around
+            if (newHead.x < 0) newHead.x = COLS - 1;
+            if (newHead.x >= COLS) newHead.x = 0;
+            if (newHead.y < 0) newHead.y = ROWS - 1;
+            if (newHead.y >= ROWS) newHead.y = 0;
+
+            const willEat = (newHead.x === food.x && newHead.y === food.y);
+
+            if (willEat) {
+                if (isPositionInSnake(newHead.x, newHead.y, false)) {
+                    gameOver = true;
+                    return;
+                }
+                snake = [newHead, ...snake];
+                score++;
+                updateScore();
+                generateFood();
+            } else {
+                const snakeWithoutTail = snake.slice(0, -1);
+                for (let seg of snakeWithoutTail) {
+                    if (seg.x === newHead.x && seg.y === newHead.y) {
+                        gameOver = true;
+                        return;
+                    }
+                }
+                snake = [newHead, ...snake.slice(0, -1)];
+            }
+
+            if (snake.length === COLS * ROWS) {
+                win = true;
+                gameOver = true;
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#1c2c1c';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = '#2f4f2f';
+            ctx.lineWidth = 0.6;
+            for (let i = 0; i <= COLS; i++) {
+                ctx.beginPath();
+                ctx.strokeStyle = '#1f3a1f';
+                ctx.moveTo(i * CELL_SIZE, 0);
+                ctx.lineTo(i * CELL_SIZE, canvas.height);
+                ctx.stroke();
+            }
+            for (let i = 0; i <= ROWS; i++) {
+                ctx.beginPath();
+                ctx.strokeStyle = '#1f3a1f';
+                ctx.moveTo(0, i * CELL_SIZE);
+                ctx.lineTo(canvas.width, i * CELL_SIZE);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = '#c0ffb0';
+            ctx.shadowColor = '#adff9e';
+            ctx.shadowBlur = 6;
+            ctx.fillRect(food.x * CELL_SIZE + 3, food.y * CELL_SIZE + 3, CELL_SIZE - 6, CELL_SIZE - 6);
+            ctx.shadowBlur = 0;
+
+            for (let i = 0; i < snake.length; i++) {
+                const seg = snake[i];
+                if (i === 0) {
+                    ctx.fillStyle = '#b3ff9e';
+                } else {
+                    ctx.fillStyle = '#8ae68a';
+                }
+                ctx.fillRect(seg.x * CELL_SIZE + 2, seg.y * CELL_SIZE + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+            }
+
+            if (gameOver) {
+                ctx.fillStyle = '#1d3a1d';
+                ctx.globalAlpha = 0.9;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = '#c0f0a0';
+                ctx.font = 'bold 18px "Courier New", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = '#365a36';
+                ctx.shadowBlur = 6;
+                if (win) {
+                    ctx.fillText('!بردی', canvas.width/2, canvas.height/2 - 15);
+                } else {
+                    ctx.fillText('باختی', canvas.width/2, canvas.height/2 - 15);
+                }
+                ctx.font = '14px monospace';
+                ctx.fillText('بازنشانی', canvas.width/2, canvas.height/2 + 20);
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function step() {
+            if (!gameOver) {
+                moveSnake();
+            }
+            draw();
+        }
+
+        function startLoop() {
+            if (gameInterval) clearInterval(gameInterval);
+            gameInterval = setInterval(step, SPEED);
+        }
+
+        function setDirection(newDir) {
+            if (gameOver) return;
+            const opposite = {
+                'UP': 'DOWN', 'DOWN': 'UP', 'LEFT': 'RIGHT', 'RIGHT': 'LEFT'
+            };
+            if (opposite[newDir] !== direction) {
+                nextDirection = newDir;
+            }
+        }
+
+        function handleKey(e) {
+            const key = e.key.replace('Arrow', '').toUpperCase();
+            if (['UP', 'DOWN', 'LEFT', 'RIGHT'].includes(key)) {
+                e.preventDefault();
+                setDirection(key);
+            }
+        }
+
+        let touchStart = { x: 0, y: 0 };
+        function handleTouchStart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            touchStart.x = touch.clientX - rect.left;
+            touchStart.y = touch.clientY - rect.top;
+        }
+
+        function handleTouchMove(e) {
+            e.preventDefault();
+            if (!touchStart.x && touchStart.x !== 0) return;
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const dx = touch.clientX - rect.left - touchStart.x;
+            const dy = touch.clientY - rect.top - touchStart.y;
+            const minDist = 20;
+
+            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > minDist) {
+                setDirection(dx > 0 ? 'RIGHT' : 'LEFT');
+                touchStart.x = 0;
+            } else if (Math.abs(dy) > minDist) {
+                setDirection(dy > 0 ? 'DOWN' : 'UP');
+                touchStart.y = 0;
+            }
+        }
+
+        function handleTouchEnd() {
+            touchStart.x = 0;
+            touchStart.y = 0;
+        }
+
+        function restartGame() {
+            resetGame();
+            if (gameInterval) {
+                clearInterval(gameInterval);
+                startLoop();
+            }
+        }
+
+        window.addEventListener('load', () => {
+            resetGame();
+            startLoop();
+
+            document.getElementById('btnUp').addEventListener('click', (e) => { e.preventDefault(); setDirection('UP'); });
+            document.getElementById('btnDown').addEventListener('click', (e) => { e.preventDefault(); setDirection('DOWN'); });
+            // با وجود جابجایی ظاهری، آیدی ها همان left/right هستند و عملکرد درست است.
+            document.getElementById('btnLeft').addEventListener('click', (e) => { e.preventDefault(); setDirection('LEFT'); });
+            document.getElementById('btnRight').addEventListener('click', (e) => { e.preventDefault(); setDirection('RIGHT'); });
+
+            document.getElementById('restartBtn').addEventListener('click', restartGame);
+
+            window.addEventListener('keydown', handleKey);
+
+            canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+            canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+            canvas.addEventListener('touchend', handleTouchEnd);
+            canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (gameInterval) clearInterval(gameInterval);
+        });
+    })();
+</script>
+</body>
+</html>
